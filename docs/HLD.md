@@ -238,7 +238,7 @@ All are configured in `.env.example`.
   - Panel: e-mail and password with a session in Redis, CSRF on forms.
   - API: Sanctum opaque tokens, revocable by deleting the row, one per device.
   - Passwords are hashed by Laravel (`config/hashing.php`).
-- **Attachments**: private bucket. Downloads use 10-minute pre-signed URLs issued only after tenant-scoped lookup ([ADR-011](adrs/ADR-011-attachments-in-s3-with-pre-signed-urls.md)).
+- **Attachments**: downloads use 10-minute pre-signed URLs, issued only after a tenant-scoped lookup ([ADR-011](adrs/ADR-011-attachments-in-s3-with-pre-signed-urls.md)). In production the bucket blocks public access and the application role can only put and get. That comes from the traces (Slack #arquitetura, 2021-08-10), not from this repository. The development stand-in (`s3` service, adobe/s3mock) does not enforce either (see [Risks](#10-risks)).
 - **API rate limiting** through `throttle:api`.
 - **Patient consent** for WhatsApp (`aceita_whatsapp`) ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-with-sms-fallback.md)).
 - **Secrets** come from the environment (`.env.example` lists the keys).
@@ -273,6 +273,7 @@ Risks observed while writing this document, each with its evidence. They are obs
 | No key rotation procedure for `APP_KEY` or `CPF_HASH_KEY`. | `config/app.php`, `app/Criptografia/HashCpf.php` | Rotating either makes data unreadable or the CPF search wrong. |
 | The production topology is documented only in chat and a postmortem, and no infrastructure code exists. Why production moved to AWS is unknown. | [ADR-010](adrs/ADR-010-move-production-to-aws-managed-services.md) Needs Input | Changes to production rely on memory. |
 | Typo- and accent-tolerant patient search is still unsolved. | [ADR-015](adrs/ADR-015-patient-search-with-meilisearch.md); `app/Http/Controllers/PacienteController.php` (`ilike`) | The large clinics' original complaint persists. |
+| The development S3 stand-in does not enforce access control. A 2026-11-28 run of `docker compose` served an attachment both through its pre-signed URL and through the same URL without a signature. Bucket privacy exists only in the production configuration, which is not in the repository. | `docker-compose.yml` (`s3`: adobe/s3mock), `app/Anexos/ArmazenamentoAnexos.php` | A change that exposed attachments publicly could not be caught locally or by the test suite. ADR-011's "never public" guarantee can only be checked in production. Low impact, development only. |
 | The 2019 architecture document is obsolete but still in the repository with no warning. | `docs/ARQUITETURA.md` | Agents or newcomers may take schema per clinic, file sessions or e-mail reminders as current. |
 
 ### No longer present
