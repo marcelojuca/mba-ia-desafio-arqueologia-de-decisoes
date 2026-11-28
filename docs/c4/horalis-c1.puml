@@ -1,0 +1,27 @@
+@startuml horalis-c1
+' C4 level 1 - System Context of Horalis as it is at HEAD (see docs/HLD.md)
+!include <C4/C4_Context>
+
+title Horalis - System Context (C1)
+
+Person(staff, "Clinic staff", "Admin, reception and professionals of a clinic. Manage agenda, patients, appointments, attachments and waitlist.")
+Person(patient, "Patient", "Books and manages own appointments; receives reminders.")
+
+System(horalis, "Horalis", "Multi-tenant appointment scheduling SaaS: web panel, patient REST API v1 and automatic reminders.")
+
+System_Ext(app, "Horalis patient mobile app", "iOS/Android app published in the stores; client of the API (not in this repository).")
+System_Ext(whatsapp, "Meta WhatsApp Cloud API", "Delivers template reminder messages to patients who opted in.")
+System_Ext(twilio, "Twilio", "Delivers SMS reminders (fallback channel).")
+System_Ext(sentry, "Sentry", "Error tracking SaaS.")
+
+Rel(staff, horalis, "Uses the web panel", "HTTPS, HTML")
+Rel(patient, app, "Uses")
+Rel(app, horalis, "Calls /api/v1", "HTTPS, JSON, Bearer token")
+Rel(horalis, whatsapp, "Sends reminders", "HTTPS")
+Rel(horalis, twilio, "Sends fallback SMS", "HTTPS")
+Rel(whatsapp, patient, "Delivers WhatsApp message")
+Rel(twilio, patient, "Delivers SMS")
+Rel(horalis, sentry, "Reports errors", "HTTPS, SDK")
+
+SHOW_LEGEND()
+@enduml
