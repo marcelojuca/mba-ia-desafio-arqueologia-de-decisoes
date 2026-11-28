@@ -39,7 +39,7 @@ Brought up with `cp .env.example .env && docker compose up -d --build` on `main`
 - Panel upload → 302; key `tenants/1/agendamentos/1/<uuid>.txt` in bucket `horalis-anexos`.
 - `GET /anexos/1` → redirect to pre-signed URL with `X-Amz-Expires=600` (10 min); download 200 with the file content.
 - Other clinic's staff `GET /anexos/1` → 404.
-- Note: the dev stand-in s3mock also serves the object without a signature (200). It does not enforce auth; the production bucket blocks public access (Slack #arquitetura 2021-08-10). Dev-only behaviour, no change to the HLD.
+- Note: the dev stand-in s3mock also serves the object without a signature (200). It does not enforce auth; the production bucket blocks public access (Slack #arquitetura 2021-08-10). Recorded afterwards as a low-impact risk in the HLD (PR #4).
 
 ## C4 / PlantUML
 
