@@ -1,0 +1,44 @@
+@startuml horalis-c2
+' C4 level 2 - Containers of Horalis as they are at HEAD (see docs/HLD.md section 2).
+' Production runs on AWS (RDS, ElastiCache, S3, load balancer); development runs the same
+' containers from docker-compose.yml with s3mock in place of S3.
+!include <C4/C4_Container>
+
+title Horalis - Containers (C2)
+
+Person(staff, "Clinic staff", "Admin, reception, professional")
+System_Ext(app, "Horalis patient mobile app", "API client in the app stores")
+System_Ext(whatsapp, "Meta WhatsApp Cloud API", "Reminder delivery")
+System_Ext(twilio, "Twilio", "SMS delivery")
+System_Ext(sentry, "Sentry", "Error tracking")
+
+System_Boundary(horalis, "Horalis") {
+  Container(lb, "Load balancer", "AWS load balancer", "Spreads traffic over the web instances (production).")
+  Container(nginx, "nginx", "nginx 1.27", "Serves static files from public/, gzip, forwards PHP to the app via FastCGI.")
+  Container(web, "Laravel web app", "PHP 8.2 FPM, Laravel 10", "Blade panel, REST API /api/v1, tenancy, availability, attachments, field encryption.")
+  Container(scheduler, "Scheduler", "PHP 8.2, Laravel schedule:work", "Every 10 minutes runs lembretes:enfileirar to select and enqueue reminders.")
+  Container(worker, "Queue worker", "PHP 8.2, Laravel queue:work", "Consumes queues notificacoes and default; sends reminders through WhatsApp then SMS.")
+  ContainerDb(db, "PostgreSQL", "PostgreSQL 16 (AWS RDS in production)", "Single schema; every clinic table has tenant_id; CPF and clinical notes encrypted.")
+  ContainerDb(redis, "Redis", "Redis 7.2 (AWS ElastiCache in production)", "Queue, cache, panel sessions, reminder locks.")
+  ContainerDb(s3, "Attachment bucket", "AWS S3 (s3mock in development)", "Private bucket for exam and document attachments.")
+}
+
+Rel(staff, lb, "Uses the panel", "HTTPS")
+Rel(app, lb, "Calls /api/v1", "HTTPS, JSON, Bearer token")
+Rel(lb, nginx, "Forwards requests", "HTTP")
+Rel(nginx, web, "Forwards PHP requests", "FastCGI, port 9000")
+Rel(web, db, "Reads and writes clinic data", "SQL over TCP, pgsql")
+Rel(web, redis, "Sessions, cache, dispatches jobs", "Redis protocol, predis")
+Rel(web, s3, "Uploads attachments, signs download URLs", "HTTPS, S3 API")
+Rel(staff, s3, "Downloads attachment with pre-signed URL", "HTTPS")
+Rel(scheduler, db, "Selects appointments due in 24h", "SQL over TCP, pgsql")
+Rel(scheduler, redis, "Enqueues EnviarLembreteAgendamento, takes locks", "Redis protocol, predis")
+Rel(worker, redis, "Pops jobs", "Redis protocol, predis")
+Rel(worker, db, "Loads appointment, records lembrete_enviado_em", "SQL over TCP, pgsql")
+Rel(worker, whatsapp, "Sends template message", "HTTPS, JSON")
+Rel(worker, twilio, "Sends SMS on fallback", "HTTPS, REST")
+Rel(web, sentry, "Reports errors", "HTTPS, Sentry SDK")
+Rel(worker, sentry, "Reports errors", "HTTPS, Sentry SDK")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,60 @@
+@startuml horalis-c3
+' C4 level 3 - Components of the Laravel application container (web, scheduler and
+' worker run the same codebase). Matches docs/HLD.md section 3.
+!include <C4/C4_Component>
+
+title Horalis - Components of the Laravel application (C3)
+
+Person(staff, "Clinic staff", "Admin, reception, professional")
+System_Ext(app, "Horalis patient mobile app", "API client")
+ContainerDb(db, "PostgreSQL", "PostgreSQL 16", "Single schema with tenant_id")
+ContainerDb(redis, "Redis", "Redis 7.2", "Queue, cache, sessions")
+ContainerDb(s3, "Attachment bucket", "AWS S3", "Private attachments")
+System_Ext(whatsapp, "Meta WhatsApp Cloud API", "Reminder delivery")
+System_Ext(twilio, "Twilio", "SMS delivery")
+
+Container_Boundary(laravel, "Laravel application (PHP 8.2, Laravel 10)") {
+  Component(panel, "Panel controllers", "Laravel controllers + Blade views", "Agenda, appointments, patients, professionals, waitlist, attachments, login.")
+  Component(api, "API v1 controllers", "Laravel controllers + JSON resources", "Token login, free slots, list, book or reschedule, cancel.")
+  Component(auth, "Authentication", "Session guard, Laravel Sanctum", "Staff sessions in Redis; opaque patient tokens.")
+  Component(tenancy, "Tenancy", "IdentificarTenant middleware, TenantContext, TenantScope, BelongsToTenant", "Sets the current clinic and filters/fills tenant_id on every clinic model.")
+  Component(availability, "Availability service", "App\\Agenda\\Disponibilidade", "Free slots from availability, blocks, holidays and appointments.")
+  Component(attachments, "Attachment storage", "App\\Anexos\\ArmazenamentoAnexos", "Upload to S3 and 10-minute pre-signed URLs.")
+  Component(crypto, "Field encryption", "encrypted casts, App\\Criptografia\\HashCpf", "Encrypts CPF and clinical notes; HMAC-SHA256 hash for CPF search.")
+  Component(events, "Status events", "AgendamentoStatusAlterado + listeners", "Logs status changes; notifies waitlist on cancellation.")
+  Component(enqueue, "Reminder enqueuer", "Artisan command lembretes:enfileirar", "Selects due appointments per clinic and dispatches one job each.")
+  Component(job, "Reminder job", "EnviarLembreteAgendamento (queue notificacoes)", "Builds the message and sends it through the channel chain.")
+  Component(channels, "Channel chain", "CanalLembrete, CanalComFallback, FabricaDeCanais", "Tries channels in order whatsapp then sms per patient eligibility.")
+  Component(wa, "WhatsApp channel", "WhatsAppCloud", "Template message for patients with aceita_whatsapp.")
+  Component(sms, "SMS channel", "SmsTwilio", "SMS through Twilio.")
+  Component(models, "Eloquent models", "App\\Models", "Tenant, User, Paciente, Profissional, Servico, Disponibilidade, Bloqueio, Agendamento, Anexo, ListaEspera.")
+}
+
+Rel(staff, panel, "Uses", "HTTPS, HTML")
+Rel(app, api, "Calls /api/v1", "HTTPS, JSON")
+Rel(panel, auth, "Requires staff session")
+Rel(api, auth, "Requires Sanctum token")
+Rel(panel, tenancy, "Runs behind tenant middleware")
+Rel(api, tenancy, "Runs behind tenant middleware")
+Rel(panel, availability, "Checks slots")
+Rel(api, availability, "Lists and checks slots")
+Rel(panel, attachments, "Stores and links files")
+Rel(panel, models, "Reads and writes")
+Rel(api, models, "Reads and writes")
+Rel(models, tenancy, "Global scope and tenant_id fill")
+Rel(models, crypto, "Encrypts sensitive fields")
+Rel(models, events, "Dispatches status change")
+Rel(models, db, "Queries", "SQL, pgsql")
+Rel(auth, redis, "Stores sessions", "Redis protocol")
+Rel(attachments, s3, "Put and presign", "HTTPS, S3 API")
+Rel(enqueue, models, "Selects due appointments")
+Rel(enqueue, redis, "Dispatches jobs and locks", "Redis protocol")
+Rel(job, models, "Loads appointment, marks reminder sent")
+Rel(job, channels, "Sends message")
+Rel(channels, wa, "First choice")
+Rel(channels, sms, "Fallback")
+Rel(wa, whatsapp, "Sends", "HTTPS")
+Rel(sms, twilio, "Sends", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
