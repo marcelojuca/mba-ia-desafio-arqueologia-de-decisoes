@@ -129,7 +129,7 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 ### C09 — Sanctum tokens
 
 - Motives found (Slack #arquitetura 2021-02-17): JWT is hard to revoke (lost phone, blocked patient); blacklist/refresh would reinvent sessions; Sanctum stores opaque tokens in the DB, revoking = deleting the row; official package.
-- Alternative: JWT with tymon/jwt-auth (Beatriz), rejected.
+- Alternative: JWT with the tymon jwt-auth package (Beatriz), rejected.
 - 2021-02-18: tokens in the clinic schema, slug in login and `X-Clinica` header.
 - Evidence: `4381c6b` (`config/sanctum.php`, `composer.json`), `e75f608` (`app/Http/Controllers/Api/V1/AuthController.php`).
 - Amended by C14: `9356b12` deletes `app/Http/Middleware/IdentificarTenantPorCabecalho.php`; the tenant now comes from the token owner.
@@ -180,6 +180,18 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 - Alternatives: SMS only (rejected), BSP (rejected).
 - Evidence: `174d1ba` (`app/Lembretes/Canais/WhatsAppCloud.php`), `e1dc55f` (`database/migrations/2023_09_06_104000_add_aceita_whatsapp_to_pacientes_table.php`), `16d93d2` (`app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`), `0e38e8f`.
 - Amends C06 (interface gains `aceita()`, single `.env` channel replaced by an ordered chain in `config/lembretes.php`) and C07 (SMS becomes fallback).
+
+### Supporting commits cited in ADRs
+
+| Hash | Date | Used in | Why |
+|---|---|---|---|
+| `6252025` | 2020-02-19 | C05 | failed-jobs table for the new queue |
+| `13eb367` | 2020-09-09 | C07 | phone normalisation needed by SMS |
+| `4c4d6a8` | 2020-05-06 | C07 | tests of the reminder channels |
+| `09c6423` | 2024-01-16 | C08 | rescheduling added to v1 without breaking it |
+| `3f8c39d` | 2021-06-22 | C10 | health check route after the move |
+| `81c9949` | 2022-11-08 | C14 | time zone bug introduced by the unification rewrite |
+| `e5cb391` | 2024-09-10 | C14 | tenant middleware tests |
 
 [Back to Table of Contents](#table-of-contents)
 
