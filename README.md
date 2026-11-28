@@ -32,7 +32,7 @@ The planning documents (PRD, per-feature spec, plan, contract, and the checking 
 | Tool | Role |
 |---|---|
 | **Claude Code** (CLI, model Claude Opus 5.5) | The working agent. It read the history (`git log`, `git show`) and the code at HEAD, cross-checked the traces, drafted every document, and ran the checks. |
-| **`sdd` plugin for Claude Code** (spec-driven development skills: `prd-writer`, `spec-writer`, the implement/evaluate flow) | Structured the job as a product. A PRD with six features (inventory, ADRs, index, HLD, C4, README), each with a spec, a plan and a **contract** of verifiable items derived from the exercise's acceptance criteria. Features were built in dependency waves and checked against their contract before merging. |
+| **`sdd` plugin for Claude Code** (spec-driven development) | Structured the job as a product with six features (inventory, ADRs, index, HLD, C4, README), each with a spec, a plan and a **contract** of verifiable items derived from the exercise's acceptance criteria. The skills used, and how: **`prd-writer`** was invoked and produced the PRD and `prd-progress.json`. **`spec-writer`** was invoked, but its batch mode refuses a batch spanning waves, so the spec, plan and contract of each feature were then written by Claude one wave at a time, following the skill's templates without its interview. **`evaluator`** produced the canonical verdict for all six features after delivery. A runner following the skill's procedure ran the contract's quality gates, exercised every contract item directly, and wrote `eval-report-*.md` and the verdict into `prd-progress.json`. All six ended `clean` (reports on the `sdd` branch). **`implement-feature`**, **`fix-runner`** and **`implement-and-evaluate`** were not used. The deliverables were written directly, and no contract item failed, so there was nothing for `fix-runner` to correct. |
 | **Checking scripts written during the work** (`check-evidence.sh`, `check-adrs.py`, `check-index.py`, `check-hld.py`, on the `sdd` branch) | The "don't trust, verify" layer. They run the same checks as the evaluator: `git cat-file -e` for every hash, `git log main -- <path>` for every path, numbering, dates, statuses, sections, mirrored relations, Mermaid edges against the metadata, removed elements in the HLD. |
 | **PlantUML 1.2026.3** | `-checkonly` on the three C4 files as soon as they were written, plus a PNG render to inspect the layout. |
 | **GitHub CLI (`gh`)** | Fork, pull requests and merges into the fork's `main` (merge commits only, never rebase or squash over the base history). |
@@ -56,7 +56,7 @@ My role was to conduct the work: choose the approach (SDD, English deliverables,
 9. **F05, C4.** Compiled with `-checkonly` and rendered.
 10. **F06, this README.**
 
-Each feature was developed in its own git worktree and branch, checked against its contract, and merged into `main`.
+Each feature was developed in its own git worktree and branch, checked with the checking scripts, and merged into `main`. The formal `evaluator` verdicts were run after delivery, against the merged `main`. Their reports are in each feature folder on the [`sdd` branch](https://github.com/marcelojuca/mba-ia-desafio-arqueologia-de-decisoes/tree/sdd/docs/sdd).
 
 [Back to Table of Contents](#table-of-contents)
 
@@ -121,6 +121,11 @@ Each of these was caught by a check or by going back to the source, and correcte
    - **What happened:** the components table listed `CanalComFallback.php`, `AgendamentoController.php` and similar names without their folders.
    - **Evidence:** `check-evidence.sh` could not resolve them, and neither would the evaluator's `git log -- <path>`.
    - **Correction:** every file is now given with its full path from the repository root.
+
+5. **The first version of this README overstated the process.**
+   - **What happened:** it listed "the implement/evaluate flow" among the tools used and said each feature was "checked against its contract before merging", which implied the SDD `evaluator` skill had run.
+   - **Evidence that exposed it:** a review question ("why haven't you used sdd skills?"). The `sdd` branch had no `eval-report-*.md` file and `prd-progress.json` had no `report_path`.
+   - **Correction:** the evaluator was run on F01–F06. Its first F01 and F04 runs failed because of two bugs in the runner, not in the documents: it counted the rejected-candidates table as candidate rows, and it matched `meilisearch` case-insensitively inside a link to the Rejected ADR-015. Both were fixed, the runs were repeated and came out clean, and the failing reports are kept as history. This README now states exactly which skills ran.
 
 Two source traps were also caught on purpose:
 
