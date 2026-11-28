@@ -8,13 +8,13 @@
       "priority": 1,
       "wave": 1,
       "dependencies": [],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     },
     "F02": {
       "name": "Reconstructed ADRs",
@@ -23,13 +23,13 @@
       "dependencies": [
         "F01"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     },
     "F03": {
       "name": "ADR Index",
@@ -39,13 +39,13 @@
         "F01",
         "F02"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     },
     "F04": {
       "name": "Current-State HLD",
@@ -55,13 +55,13 @@
         "F01",
         "F02"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     },
     "F05": {
       "name": "C4 Diagrams",
@@ -70,13 +70,13 @@
       "dependencies": [
         "F04"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     },
     "F06": {
       "name": "Process README",
@@ -89,13 +89,13 @@
         "F04",
         "F05"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T10:15:12Z",
-      "completed_at": null
+      "started_at": "2026-11-28T10:36:05Z",
+      "updated_at": "2026-11-28T10:36:05Z",
+      "completed_at": "2026-11-28T10:36:05Z"
     }
   }
 }
