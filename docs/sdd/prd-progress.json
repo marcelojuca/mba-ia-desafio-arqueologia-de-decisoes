@@ -11,10 +11,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f01-decision-inventory/eval-report-2026-11-28T10-50-38Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:50:38Z",
+      "completed_at": "2026-11-28T10:50:38Z"
     },
     "F02": {
       "name": "Reconstructed ADRs",
@@ -26,10 +26,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f02-reconstructed-adrs/eval-report-2026-11-28T10-49-49Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:49:49Z",
+      "completed_at": "2026-11-28T10:49:49Z"
     },
     "F03": {
       "name": "ADR Index",
@@ -42,10 +42,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f03-adr-index/eval-report-2026-11-28T10-50-02Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:50:02Z",
+      "completed_at": "2026-11-28T10:50:02Z"
     },
     "F04": {
       "name": "Current-State HLD",
@@ -58,10 +58,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f04-current-state-hld/eval-report-2026-11-28T10-50-41Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:50:41Z",
+      "completed_at": "2026-11-28T10:50:41Z"
     },
     "F05": {
       "name": "C4 Diagrams",
@@ -73,10 +73,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f05-c4-diagrams/eval-report-2026-11-28T10-50-05Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:50:05Z",
+      "completed_at": "2026-11-28T10:50:05Z"
     },
     "F06": {
       "name": "Process README",
@@ -92,10 +92,10 @@
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/sdd/f06-process-readme/eval-report-2026-11-28T10-50-12Z.md",
       "started_at": "2026-11-28T10:36:05Z",
-      "updated_at": "2026-11-28T10:36:05Z",
-      "completed_at": "2026-11-28T10:36:05Z"
+      "updated_at": "2026-11-28T10:50:12Z",
+      "completed_at": "2026-11-28T10:50:12Z"
     }
   }
 }
