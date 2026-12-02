@@ -17,8 +17,8 @@ This fork reconstructs the architectural decisions of Horalis (2019–2025) and 
 
 Suggested reading order:
 
-1. **[docs/adrs/README.md](docs/adrs/README.md)**, the entry point to the decisions. It has the timeline, the relation graph (Mermaid), the "what is current" table, the open `Needs Input` questions and the 12 candidates discarded by the 3 Es rule.
-2. **[docs/adrs/](docs/adrs/)**: 16 ADRs in MADR format, `ADR-001` to `ADR-016`. Start with the ones that are still current: [ADR-001](docs/adrs/ADR-001-server-rendered-laravel-monolith.md), [ADR-014](docs/adrs/ADR-014-single-schema-with-tenant-id-and-global-scope.md), [ADR-016](docs/adrs/ADR-016-whatsapp-cloud-api-with-sms-fallback.md).
+1. **[docs/adrs/README.md](docs/adrs/README.md)**, the entry point to the decisions. It has the timeline, the relation graph (Mermaid), the "what is current" table, the open `Needs Input` questions and the 13 candidates discarded by the 3 Es rule.
+2. **[docs/adrs/](docs/adrs/)**: 15 ADRs in MADR format, `ADR-001` to `ADR-015`. Start with the ones that are still current: [ADR-001](docs/adrs/ADR-001-server-rendered-laravel-monolith.md), [ADR-014](docs/adrs/ADR-014-single-schema-with-tenant-id-and-global-scope.md), [ADR-015](docs/adrs/ADR-015-whatsapp-cloud-api-with-sms-fallback.md).
 3. **[docs/HLD.md](docs/HLD.md)**: the system at HEAD, with objective, architecture, components, flows, data model, interfaces, scalability, security, observability, risks, and a list of what no longer exists.
 4. **[docs/c4/](docs/c4/)**: [C1 context](docs/c4/horalis-c1.puml), [C2 containers](docs/c4/horalis-c2.puml) and [C3 components](docs/c4/horalis-c3.puml), in PlantUML with the C4 standard library.
 5. **[docs/adrs/_mapping/decision-inventory.md](docs/adrs/_mapping/decision-inventory.md)**: the working map behind the ADRs, with every candidate, its time window, its 3 Es verdict and the current-state facts. It is an intermediate artifact, not an ADR.
@@ -50,7 +50,7 @@ My role was to conduct the work: choose the approach (SDD, English deliverables,
 3. **Read the traces first, all of them.** The reading order was `contexto/LEIA-ME.md` (the curator's warning that the material is incomplete and people speak from memory), then `docs/ARQUITETURA.md`, the 2019 kickoff minutes, the 2022 postmortem, the DPO e-mail, the 2022 tenancy minutes, and both Slack channels.
 4. **Then the history.** The full `git log --reverse` (163 commits, none with a message body except three reverts), `git show --stat` on every commit that adds, removes or replaces infrastructure or a cross-cutting mechanism, and the `docker-compose.yml` service list at every commit that touched it.
 5. **Then the code at HEAD.** `docker-compose.yml`, `config/`, `routes/`, `app/Tenancy/`, `app/Lembretes/`, `app/Anexos/`, migrations.
-6. **F01, decision inventory.** 28 candidates, each with a window (first record to last implementing commit), sources, motives found, missing motives, divergences and a 3 Es verdict. 16 became ADRs and 12 were discarded.
+6. **F01, decision inventory.** 28 candidates, each with a window (first record to last implementing commit), sources, motives found, missing motives, divergences and a 3 Es verdict. 15 became ADRs and 13 were discarded (after the course review moved the Meilisearch trial out of the ADRs, see item 6 below).
 7. **F02, ADRs.** Written from the inventory only. Each ADR's date is the date of a cited commit or trace, and every relation is mirrored.
 8. **F03 index and F04 HLD.** The HLD was written from the code, with removed elements confined to a "No longer present" list.
 9. **F05, C4.** Compiled with `-checkonly` and rendered.
@@ -104,11 +104,11 @@ If you cannot, move it to Needs Input.
 
 ## Where the AI was wrong
 
-Each of these was caught by a check or by going back to the source, and corrected before merge.
+Items 1–5 were caught by a check or by going back to the source, and corrected before submission. Item 6 was caught by the course review of the first submission.
 
 1. **Removing the e-mail channel was first listed as a decision with an unknown reason.** Commit `5b4aca3` ("remove canal de e-mail dos lembretes") has no trace explaining it, so the first candidate list proposed it as an ADR marked `Needs Input`.
    - **Evidence that exposed it:** `git show ecca671:config/lembretes.php` shows the default channel became `sms` in 2020. `git show 16d93d2:app/Providers/AppServiceProvider.php`, together with `app/Lembretes/FabricaDeCanais.php`, shows that from 2023-09-12 the factory can only build `whatsapp` and `sms`. The class was already unreachable.
-   - **Correction:** the removal moved to the discarded list as dead-code cleanup. The real decisions are ADR-007 and ADR-016.
+   - **Correction:** the removal moved to the discarded list as dead-code cleanup. The real decisions are ADR-007 and ADR-015.
 2. **Things that are not files were cited as repository paths.**
    - **What happened:** the drafts put `/api/v1`, `/api/v2`, `tymon/jwt-auth`, `sentry/sentry-laravel`, `tenants/<tenant>/agendamentos/<id>/` and `storage/app/anexos` in backticks as if they were paths.
    - **Evidence:** `check-evidence.sh` reported `BAD PATH`. `git log main --oneline -- storage/app/anexos` returns nothing, because that folder only existed on the server's disk and was never versioned.
@@ -125,7 +125,12 @@ Each of these was caught by a check or by going back to the source, and correcte
 5. **The first version of this README overstated the process.**
    - **What happened:** it listed "the implement/evaluate flow" among the tools used and said each feature was "checked against its contract before merging", which implied the SDD `evaluator` skill had run.
    - **Evidence that exposed it:** a review question ("why haven't you used sdd skills?"). The `sdd` branch had no `eval-report-*.md` file and `prd-progress.json` had no `report_path`.
-   - **Correction:** the evaluator was run on F01–F06. Its first F01 and F04 runs failed because of two bugs in the runner, not in the documents: it counted the rejected-candidates table as candidate rows, and it matched `meilisearch` case-insensitively inside a link to the Rejected ADR-015. Both were fixed, the runs were repeated and came out clean, and the failing reports are kept as history. This README now states exactly which skills ran.
+   - **Correction:** the evaluator was run on F01–F06. Its first F01 and F04 runs failed because of two bugs in the runner, not in the documents: it counted the rejected-candidates table as candidate rows, and it matched `meilisearch` case-insensitively inside a link to the Meilisearch ADR (since removed, see item 6). Both were fixed, the runs were repeated and came out clean, and the failing reports are kept as history. This README now states exactly which skills ran.
+
+6. **A reverted experiment was recorded as a `Rejected` ADR.**
+   - **What happened:** the Scout + Meilisearch proof of concept of May 2023 became ADR-015 with status `Rejected`. The reasoning was that "a rejection that held is stable" (the inventory's 3 Es method said exactly that).
+   - **Evidence that exposed it:** the course review (2026-12-02). The trial was timeboxed from the start ("é teste. duas semanas e a gente decide", `contexto/slack/geral.md` 2023-05-09), was reverted in full by `a9de541`, `307e564` and `c99efbb`, and left nothing at HEAD, as the ADR itself admitted. A temporary experiment is not ADR material in any status.
+   - **Correction:** the ADR was removed and the trial moved to the discarded candidates, failing Stable and Structural. The WhatsApp ADR was renumbered from 016 to 015 and every link, the graph, the HLD and the inventory were updated. The inventory's definition of Stable now says that a reverted experiment is not stable, whatever its outcome.
 
 Two source traps were also caught on purpose:
 

@@ -45,7 +45,7 @@ At HEAD the worker is still `queue:work redis --queue=notificacoes,default` (`do
 
 - The selection command went from minutes to about 3 seconds (Slack, 2020-02-17). The day after the deploy there were no more complaints of duplicates (2020-02-18).
 - Failed jobs stay in Redis and can be retried. During the 2022 incident they were reprocessed with `queue:retry` (`docs/postmortems/2022-04-12-deploy-travado.md`).
-- The same queue later carried the SMS and WhatsApp channels ([ADR-007](ADR-007-sms-via-twilio-as-reminder-channel.md), [ADR-016](ADR-016-whatsapp-cloud-api-with-sms-fallback.md)).
+- The same queue later carried the SMS and WhatsApp channels ([ADR-007](ADR-007-sms-via-twilio-as-reminder-channel.md), [ADR-015](ADR-015-whatsapp-cloud-api-with-sms-fallback.md)).
 
 #### Negative
 

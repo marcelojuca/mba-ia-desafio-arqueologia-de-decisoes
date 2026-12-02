@@ -32,7 +32,7 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 
 - **Window** = first record in any source (discussion or commit, whichever is earlier) → last commit that implements the decision.
 - **Proposed date** = date of a cited commit or trace inside the window, preferring the trace where the decision is stated as taken.
-- **3 Es**: **S**tructural (changes structure, boundaries, runtime topology or a core technology), **E**vident (a source shows a deliberate choice), **S**table (governed the system for a meaningful period; a rejection that held is stable). All three → ADR.
+- **3 Es**: **S**tructural (changes structure, boundaries, runtime topology or a core technology), **E**vident (a source shows a deliberate choice), **S**table (governed the system for a meaningful period; a temporary experiment that was reverted and left nothing at HEAD is not stable, whatever its outcome). All three → ADR.
 - Motives are copied from sources only. A motive no source gives is a `Needs Input` question.
 
 [Back to Table of Contents](#table-of-contents)
@@ -55,8 +55,8 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 | C12 | Sessions in Redis | 2021-08-10 Slack → 2021-08-17 (`4e96d46`) | 2021-08-10 | ✓ | ✓ | ✓ | ADR-012 |
 | C13 | Field-level encryption of CPF and clinical notes, HMAC hash for CPF search | 2022-05-03 e-mail → 2022-05-24 (`0b019de`) | 2022-05-04 | ✓ | ✓ | ✓ | ADR-013 |
 | C14 | Single schema with `tenant_id` and a global scope | 2022-04-14 postmortem action → 2022-07-12 (`9356b12`) | 2022-05-20 | ✓ | ✓ | ✓ | ADR-014 |
-| C15 | Patient search with Laravel Scout + Meilisearch | 2023-05-09 #geral → 2023-06-06 (`c99efbb`) | 2023-06-06 | ✓ | ✓ | ✓ (rejection held) | ADR-015 (Rejected) |
-| C16 | WhatsApp Cloud API as main channel, SMS fallback | 2023-09-05 (`174d1ba`) → 2023-09-19 (`0e38e8f`) | 2023-09-12 | ✓ | ✓ | ✓ | ADR-016 |
+| C15 | Patient search with Laravel Scout + Meilisearch | 2023-05-09 #geral → 2023-06-06 (`c99efbb`) | — | ✗ | ✓ | ✗ | rejected (temporary POC, reverted) |
+| C16 | WhatsApp Cloud API as main channel, SMS fallback | 2023-09-05 (`174d1ba`) → 2023-09-19 (`0e38e8f`) | 2023-09-12 | ✓ | ✓ | ✓ | ADR-015 |
 | C17 | PostgreSQL as the database | 2019-04-01 (`c5c258b`) | — | ✓ | ✗ | ✓ | rejected (no decision event) |
 | C18 | Laravel/PHP upgrades 5.8 → 6 → 8 → 9 → 10 | 2019-12-10 (`5f57d55`) … 2023-07-11 (`40d1dc9`) | — | ✗ | ✓ | ✓ | rejected |
 | C19 | php-cs-fixer → Pint | 2023-01-10 (`d179407`, `97ab0bf`) | — | ✗ | ✓ | ✓ | rejected |
@@ -168,7 +168,9 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 - Evidence: `396964c` (`app/Tenancy/BelongsToTenant.php`, `app/Tenancy/TenantScope.php`), `e75b0d0` (`app/Http/Middleware/IdentificarTenant.php`), `08fab1a`, `f60eb60` (`app/Console/Commands/UnificarSchemas.php`), `f61f605`, `827b1b7`, `9356b12`; Slack #arquitetura 2022-06-27 (Saturday window done).
 - Code vs minutes: the minutes say jobs carry `tenant_id` in the payload; at HEAD `app/Jobs/EnviarLembreteAgendamento.php` carries only the appointment id and runs without a tenant context (HLD risk).
 
-### C15 — Meilisearch (rejected)
+### C15 — Meilisearch trial (not an ADR)
+
+- Verdict revised after course review (2026-12-02): it was first recorded as a `Rejected` ADR. A timeboxed proof of concept that was reverted in full and left nothing at HEAD is not ADR material in any status; it is now under [Rejected candidates](#rejected-candidates).
 
 - Proposal: Scout + Meilisearch for typo/accent-tolerant patient search, two-week test (#geral 2023-05-09).
 - Rejection motives (#geral 2023-06-06): one more service to maintain (index, reindex on failure, backup, alert); small gain at current volume; largest clinic ~30k patients, database search is enough. Incident 2023-05-24: index lost updates after a restart.
@@ -199,10 +201,11 @@ Intermediate mapping used to write the ADRs, the index and the HLD. It is not an
 
 | ID | Evidence | Failing E | Reason |
 |---|---|---|---|
+| C15 Meilisearch trial | `a08461f`, `0494bd3`, `8629f57`; reverts `a9de541`, `307e564`, `c99efbb`; `contexto/slack/geral.md` 2023-05-09 to 2023-06-06 | Stable, Structural | A temporary experiment, timeboxed from the start ("é teste. duas semanas e a gente decide"), reverted in full on 2023-06-06 and leaving nothing at HEAD: no Scout, no `config/scout.php`, no search container. A trial that was undone records no lasting decision about the system, in any status, so it is not recorded as a `Rejected` ADR either. Patient search stayed in the database (HLD, Scalability). |
 | C17 PostgreSQL | kickoff §2 "Banco: Postgres (o Rafael já deixou configurado)"; `c5c258b` | Evident | No choice is recorded — the minutes register an existing setup, no options or motive; nothing to reconstruct beyond the fact, which ADR-002 and the HLD already state. |
 | C18 Framework upgrades | `5f57d55`, `2069974`, `9cae2ef`, `40d1dc9`; Slack 2023-07-05 "só dependência" | Structural | Keeping Laravel current does not change structure; ADR-001 (Laravel) stays the decision. |
 | C19 Pint | `d179407`, `97ab0bf`, `pint.json`; #geral 2023-01-10 | Structural | Code formatting tool; no effect on architecture. |
-| C20 E-mail channel removal | `5b4aca3` (`app/Lembretes/Canais/EmailCanal.php`) | Structural, Evident | Since `ecca671` the default channel is SMS and since `16d93d2` `app/Lembretes/FabricaDeCanais.php` cannot build `email`; the class was dead code. The decisions are ADR-007 and ADR-016. |
+| C20 E-mail channel removal | `5b4aca3` (`app/Lembretes/Canais/EmailCanal.php`) | Structural, Evident | Since `ecca671` the default channel is SMS and since `16d93d2` `app/Lembretes/FabricaDeCanais.php` cannot build `email`; the class was dead code. The decisions are ADR-007 and ADR-015. |
 | C21 Job tuning | `83763e2`; Slack 2024-03-12 | Structural, Stable | Parameter values (`$timeout = 30`, `$tries = 3`, backoff) for an incident; expected to change. |
 | C22 Version bumps | `ea99585`, `3962b4f`, `c83bd4a`, `989d7cc` | Structural, Stable | Routine maintenance of the same technologies. |
 | C23 GraphQL / microservice plan | `docs/ARQUITETURA.md` "Próximos passos", `dd800dc` | Evident, Stable | An intention in 2019, never decided nor implemented; REST was chosen in 2021 (ADR-008). |
