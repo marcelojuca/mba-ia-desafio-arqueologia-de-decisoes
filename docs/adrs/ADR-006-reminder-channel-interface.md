@@ -4,7 +4,7 @@
 - Date: 2020-03-10
 - Deciders: Rafael Lima (CTO), Helena Duarte (CEO), Marcos Teixeira, Juliana Prado
 - Relations:
-  - amended by [ADR-016](ADR-016-whatsapp-cloud-api-with-sms-fallback.md)
+  - amended by [ADR-015](ADR-015-whatsapp-cloud-api-with-sms-fallback.md)
 
 ## Context and Problem Statement
 
@@ -37,7 +37,7 @@ The interface was implemented the same day. The existing e-mail became `EmailCan
 
 #### Negative
 
-- With one global channel in `.env`, a clinic cannot choose its channel, and a failed send does not try another channel. This was changed by [ADR-016](ADR-016-whatsapp-cloud-api-with-sms-fallback.md), which added `aceita()` to the interface and an ordered chain of channels.
+- With one global channel in `.env`, a clinic cannot choose its channel, and a failed send does not try another channel. This was changed by [ADR-015](ADR-015-whatsapp-cloud-api-with-sms-fallback.md), which added `aceita()` to the interface and an ordered chain of channels.
 
 ## Evidence
 

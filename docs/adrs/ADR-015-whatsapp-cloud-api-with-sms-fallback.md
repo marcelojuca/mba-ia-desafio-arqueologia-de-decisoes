@@ -1,4 +1,4 @@
-# ADR-016: WhatsApp Cloud API as main reminder channel with SMS fallback
+# ADR-015: WhatsApp Cloud API as main reminder channel with SMS fallback
 
 - Status: Accepted
 - Date: 2023-09-12

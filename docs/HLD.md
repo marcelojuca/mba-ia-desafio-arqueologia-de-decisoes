@@ -93,7 +93,7 @@ Components of the Laravel application (the C3 diagram, [horalis-c3.puml](c4/hora
 | Tenancy | `app/Http/Middleware/IdentificarTenant.php`, `app/Tenancy/TenantContext.php`, `app/Tenancy/TenantScope.php`, `app/Tenancy/BelongsToTenant.php` | set the current clinic from the authenticated user or token owner, filter and fill `tenant_id` ([ADR-014](adrs/ADR-014-single-schema-with-tenant-id-and-global-scope.md)) |
 | Availability | `app/Agenda/Disponibilidade.php` | free slots from availability, blocks, holidays (`config/feriados.php`) and existing appointments; used by panel and API |
 | Reminders | `app/Console/Commands/EnfileirarLembretes.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/` | select, enqueue and send reminders ([ADR-005](adrs/ADR-005-redis-queue-with-dedicated-worker.md)) |
-| Reminder channels | `app/Lembretes/CanalLembrete.php`, `app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`, `app/Lembretes/Canais/WhatsAppCloud.php`, `app/Lembretes/Canais/SmsTwilio.php`, `app/Lembretes/Canais/LogCanal.php`; `config/lembretes.php` | ordered chain whatsapp → sms; `log` driver in development ([ADR-006](adrs/ADR-006-reminder-channel-interface.md), [ADR-007](adrs/ADR-007-sms-via-twilio-as-reminder-channel.md), [ADR-016](adrs/ADR-016-whatsapp-cloud-api-with-sms-fallback.md)) |
+| Reminder channels | `app/Lembretes/CanalLembrete.php`, `app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`, `app/Lembretes/Canais/WhatsAppCloud.php`, `app/Lembretes/Canais/SmsTwilio.php`, `app/Lembretes/Canais/LogCanal.php`; `config/lembretes.php` | ordered chain whatsapp → sms; `log` driver in development ([ADR-006](adrs/ADR-006-reminder-channel-interface.md), [ADR-007](adrs/ADR-007-sms-via-twilio-as-reminder-channel.md), [ADR-015](adrs/ADR-015-whatsapp-cloud-api-with-sms-fallback.md)) |
 | Attachments | `app/Anexos/ArmazenamentoAnexos.php` | upload to S3, 10-minute pre-signed URLs ([ADR-011](adrs/ADR-011-attachments-in-s3-with-pre-signed-urls.md)) |
 | Field crypto | `encrypted` casts in `app/Models/Paciente.php` and `app/Models/Agendamento.php`; `app/Criptografia/HashCpf.php` | encrypt CPF and clinical notes; HMAC-SHA256 hash for CPF search ([ADR-013](adrs/ADR-013-field-level-encryption-of-cpf-and-clinical-notes.md)) |
 | Domain events | `app/Events/AgendamentoStatusAlterado.php`, `app/Listeners/RegistrarMudancaDeStatus.php`, `app/Listeners/AvisarListaEspera.php` | on status change: structured log line; on cancellation: mark matching waitlist entries as notified |
@@ -226,7 +226,7 @@ All are configured in `.env.example`.
   - A single RDS instance holds every clinic.
   - RDS connection limits were already a concern in 2022 (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
   - The selection command walks tenants sequentially every 10 minutes.
-  - Patient search is a database `ilike` on name. A dedicated engine was tried and rejected at the current volume ([ADR-015](adrs/ADR-015-patient-search-with-meilisearch.md)).
+  - Patient search is a database `ilike` on name. A dedicated search engine was trialled for two weeks in 2023 and reverted as not worth a new service at the current volume (`contexto/slack/geral.md`, 2023-06-06; see [No longer present](#no-longer-present)).
 
 [Back to Table of Contents](#table-of-contents)
 
@@ -240,7 +240,7 @@ All are configured in `.env.example`.
   - Passwords are hashed by Laravel (`config/hashing.php`).
 - **Attachments**: downloads use 10-minute pre-signed URLs, issued only after a tenant-scoped lookup ([ADR-011](adrs/ADR-011-attachments-in-s3-with-pre-signed-urls.md)). In production the bucket blocks public access and the application role can only put and get. That comes from the traces (Slack #arquitetura, 2021-08-10), not from this repository. The development stand-in (`s3` service, adobe/s3mock) does not enforce either (see [Risks](#10-risks)).
 - **API rate limiting** through `throttle:api`.
-- **Patient consent** for WhatsApp (`aceita_whatsapp`) ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-with-sms-fallback.md)).
+- **Patient consent** for WhatsApp (`aceita_whatsapp`) ([ADR-015](adrs/ADR-015-whatsapp-cloud-api-with-sms-fallback.md)).
 - **Secrets** come from the environment (`.env.example` lists the keys).
 
 [Back to Table of Contents](#table-of-contents)
@@ -272,7 +272,7 @@ Risks observed while writing this document, each with its evidence. They are obs
 | A single RDS instance and a single Redis carry every clinic and every concern (queue, cache, sessions). | postmortem "Contexto da infraestrutura"; `config/session.php`, `config/cache.php`, `config/queue.php` | An outage of either stops panel, API and reminders together. |
 | No key rotation procedure for `APP_KEY` or `CPF_HASH_KEY`. | `config/app.php`, `app/Criptografia/HashCpf.php` | Rotating either makes data unreadable or the CPF search wrong. |
 | The production topology is documented only in chat and a postmortem, and no infrastructure code exists. Why production moved to AWS is unknown. | [ADR-010](adrs/ADR-010-move-production-to-aws-managed-services.md) Needs Input | Changes to production rely on memory. |
-| Typo- and accent-tolerant patient search is still unsolved. | [ADR-015](adrs/ADR-015-patient-search-with-meilisearch.md); `app/Http/Controllers/PacienteController.php` (`ilike`) | The large clinics' original complaint persists. |
+| Typo- and accent-tolerant patient search is still unsolved. | `contexto/slack/geral.md` 2023-05-09 and 2023-06-06; `app/Http/Controllers/PacienteController.php` (`ilike`) | The large clinics' original complaint persists. |
 | The development S3 stand-in does not enforce access control. A 2026-11-28 run of `docker compose` served an attachment both through its pre-signed URL and through the same URL without a signature. Bucket privacy exists only in the production configuration, which is not in the repository. | `docker-compose.yml` (`s3`: adobe/s3mock), `app/Anexos/ArmazenamentoAnexos.php` | A change that exposed attachments publicly could not be caught locally or by the test suite. ADR-011's "never public" guarantee can only be checked in production. Low impact, development only. |
 | The 2019 architecture document is obsolete but still in the repository with no warning. | `docs/ARQUITETURA.md` | Agents or newcomers may take schema per clinic, file sessions or e-mail reminders as current. |
 
@@ -288,7 +288,7 @@ These elements appear in older sources and are **not** part of the current syste
 | Synchronous `lembretes:enviar` | queue + worker | `d79772d` ([ADR-004](adrs/ADR-004-send-reminders-synchronously-from-a-scheduled-command.md) superseded) |
 | E-mail reminders (`EmailCanal`) and MailHog in dev | WhatsApp + SMS | `5b4aca3`, `9ca4b39` |
 | File sessions, local attachment disk | Redis sessions, S3 | `4e96d46`, `1eec607` |
-| Meilisearch / Scout trial | database search | `307e564`, `c99efbb` ([ADR-015](adrs/ADR-015-patient-search-with-meilisearch.md) rejected) |
+| Meilisearch / Scout trial | database search | `307e564`, `c99efbb` (trial reverted; listed as a discarded candidate in the [ADR index](adrs/README.md#discarded-candidates)) |
 | MinIO as dev S3 | s3mock | `23ac85a` |
 
 [Back to Table of Contents](#table-of-contents)

@@ -5,7 +5,7 @@
 - Deciders: Rafael Lima (CTO), Helena Duarte (CEO), Marcos Teixeira, Juliana Prado
 - Relations:
   - depends on [ADR-006](ADR-006-reminder-channel-interface.md)
-  - amended by [ADR-016](ADR-016-whatsapp-cloud-api-with-sms-fallback.md)
+  - amended by [ADR-015](ADR-015-whatsapp-cloud-api-with-sms-fallback.md)
 
 ## Context and Problem Statement
 
