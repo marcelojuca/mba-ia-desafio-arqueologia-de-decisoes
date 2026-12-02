@@ -12,11 +12,11 @@
 
 ## 1. Technical Overview
 
-**What:** 16 MADR files in `docs/adrs/`, one per ADR candidate C01–C16 of the F01 inventory.
+**What:** 15 MADR files in `docs/adrs/`, one per ADR candidate of the F01 inventory (C01–C14, C16). C15, the 2023 Meilisearch trial, was first an ADR with status `Rejected`; after the course review of 2026-12-02 it is a discarded candidate (a reverted, timeboxed experiment is not ADR material in any status).
 
 **Why:** The inventory proves each decision; the ADRs present it in the course format with lifecycle and links.
 
-**Scope — Included:** ADR-001..ADR-016; relations mirrored; `Needs Input` and divergences carried from the inventory. **Excluded:** index (F03), HLD (F04).
+**Scope — Included:** ADR-001..ADR-015; relations mirrored; `Needs Input` and divergences carried from the inventory. **Excluded:** index (F03), HLD (F04).
 
 [Back to Table of Contents](#table-of-contents)
 
@@ -60,8 +60,7 @@ graph LR
 | `ADR-012-sessions-in-redis.md` | C12 | Accepted |
 | `ADR-013-field-level-encryption-of-cpf-and-clinical-notes.md` | C13 | Accepted |
 | `ADR-014-single-schema-with-tenant-id-and-global-scope.md` | C14 | Accepted |
-| `ADR-015-patient-search-with-meilisearch.md` | C15 | Rejected |
-| `ADR-016-whatsapp-cloud-api-with-sms-fallback.md` | C16 | Accepted |
+| `ADR-015-whatsapp-cloud-api-with-sms-fallback.md` | C16 | Accepted |
 
 [Back to Table of Contents](#table-of-contents)
 
